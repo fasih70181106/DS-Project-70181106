@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Libra — Library Management System</title>
+<style>
+:root{--navy:#172554;--blue:#3157d5;--ink:#182235;--muted:#718096;--bg:#f4f7fb;--line:#e8edf4;--white:#fff;--green:#15966b;--orange:#d97706;--red:#dc5656}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,Segoe UI,Arial,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}.app{display:flex;min-height:100vh}
+.sidebar{width:245px;background:#111d3b;color:#dce5ff;padding:25px 17px;position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;z-index:5}
+.brand{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:800;color:white;padding:0 10px 35px}.brand-mark{width:36px;height:36px;border-radius:11px;background:#4167e8;display:grid;place-items:center;font-size:19px}
+.nav-label{font-size:10px;letter-spacing:1.5px;color:#8290b3;padding:8px 12px 10px}.nav{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;color:#b9c5e2;padding:12px;border-radius:10px;text-align:left;margin:2px 0}.nav:hover,.nav.active{background:#25365f;color:white}.nav .ico{width:20px;text-align:center;font-size:17px}.side-bottom{margin-top:auto;border-top:1px solid #2b385a;padding:17px 10px 0;color:#91a0c4;font-size:12px}
+.main{margin-left:245px;width:calc(100% - 245px);padding:28px 34px 45px}.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}.eyebrow{color:var(--muted);font-size:13px;margin-bottom:5px}.topbar h1{font-size:27px;margin:0;letter-spacing:-.6px}.user{display:flex;align-items:center;gap:10px}.avatar{width:38px;height:38px;border-radius:50%;background:#dce6ff;color:#3157d5;display:grid;place-items:center;font-weight:800}.user small{display:block;color:var(--muted);font-size:12px}
+.page{display:none}.page.active{display:block}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}.stat{background:white;border:1px solid var(--line);border-radius:15px;padding:19px;box-shadow:0 3px 12px #1c31500a}.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px}.stat-icon{width:36px;height:36px;border-radius:11px;background:#edf2ff;display:grid;place-items:center;font-size:18px}.stat strong{display:block;font-size:27px;margin:12px 0 2px}.stat small{color:var(--muted)}
+.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:20px;margin-bottom:20px;box-shadow:0 3px 12px #1c31500a}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px}.panel h2{font-size:17px;margin:0}.muted{color:var(--muted);font-size:13px}
+.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.btn{border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:white;font-weight:650;font-size:13px}.btn:hover{filter:brightness(.95)}.btn.secondary{background:#edf2ff;color:#3157d5}.btn.ghost{background:#f1f4f8;color:#42516a}.btn.danger{background:#fff0f0;color:#c33}
+.search{border:1px solid var(--line);background:#fbfcfe;border-radius:9px;padding:10px 12px;min-width:220px;outline:none}.search:focus,input:focus,select:focus{border-color:#7892f3;box-shadow:0 0 0 3px #3157d51a}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th{text-align:left;color:#8490a3;font-size:11px;text-transform:uppercase;letter-spacing:.7px;padding:12px 10px;border-bottom:1px solid var(--line)}td{padding:14px 10px;border-bottom:1px solid #f0f3f7;font-size:13px}tr:last-child td{border-bottom:0}.book-cell{display:flex;align-items:center;gap:10px}.cover{width:34px;height:42px;border-radius:5px;background:#e6edff;display:grid;place-items:center;color:#3157d5;font-size:17px}.book-cell b{display:block;font-size:13px}.book-cell small{color:var(--muted)}
+.pill{display:inline-block;border-radius:20px;padding:5px 9px;font-size:11px;font-weight:700}.available{background:#e7f8f1;color:#13815b}.issued{background:#fff3df;color:#a96500}.overdue{background:#ffebeb;color:#c43e3e}
+.quick-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}.activity{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid #f0f3f7}.activity:last-child{border:0}.dot{width:9px;height:9px;background:#5c7be7;border-radius:50%;margin:6px 3px}.activity b{font-size:13px}.activity small{display:block;color:var(--muted);margin-top:3px}
+.modal-backdrop{position:fixed;inset:0;background:#101a32a8;display:none;align-items:center;justify-content:center;padding:18px;z-index:20}.modal-backdrop.show{display:flex}.modal{background:white;width:min(460px,100%);border-radius:16px;padding:23px;box-shadow:0 20px 70px #0003}.modal h2{margin:0 0 17px;font-size:20px}.form-grid{display:grid;gap:12px}.field label{display:block;font-size:12px;color:#64748b;margin-bottom:5px}.field input,.field select{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;outline:none;background:white}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}.empty{text-align:center;color:var(--muted);padding:25px}
+.mobile-menu{display:none;border:0;background:white;font-size:22px}
+@media(max-width:950px){.cards{grid-template-columns:repeat(2,1fr)}.quick-grid{grid-template-columns:1fr}}
+@media(max-width:680px){.sidebar{transform:translateX(-100%);transition:.2s}.sidebar.open{transform:translateX(0)}.main{margin:0;width:100%;padding:20px 15px}.mobile-menu{display:block}.topbar{gap:10px}.topbar h1{font-size:22px}.user .user-name{display:none}.cards{gap:10px}.stat{padding:14px}.stat strong{font-size:23px}.panel{padding:15px}.search{min-width:150px;flex:1}.panel-head{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><span class="brand-mark">▤</span> Libra<span style="color:#8da5ff">.</span></div>
+  <div class="nav-label">MAIN MENU</div>
+  <button class="nav active" data-page="dashboard"><span class="ico">▦</span> Dashboard</button>
+  <button class="nav" data-page="books"><span class="ico">▤</span> Books</button>
+  <button class="nav" data-page="members"><span class="ico">♙</span> Members</button>
+  <button class="nav" data-page="circulation"><span class="ico">⇄</span> Issue & Return</button>
+  <div class="side-bottom">LIBRARY MANAGEMENT SYSTEM<br><span style="color:#7182aa">Frontend demo • Data saved in this browser</span></div>
+</aside>
+<main class="main">
+<header class="topbar">
+  <div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn">☰</button><div><div class="eyebrow">Welcome back, Librarian</div><h1 id="pageTitle">Dashboard</h1></div></div>
+  <div class="user"><div class="avatar">L</div><div class="user-name"><b>Library Admin</b><small>Administrator</small></div></div>
+</header>
+
+<section class="page active" id="dashboard">
+  <div class="cards">
+    <div class="stat"><div class="stat-top">Total Books <span class="stat-icon">📚</span></div><strong id="totalBooks">0</strong><small>Books in collection</small></div>
+    <div class="stat"><div class="stat-top">Active Members <span class="stat-icon">👥</span></div><strong id="totalMembers">0</strong><small>Registered readers</small></div>
+    <div class="stat"><div class="stat-top">Books Issued <span class="stat-icon">📖</span></div><strong id="totalIssued">0</strong><small>Currently borrowed</small></div>
+    <div class="stat"><div class="stat-top">Overdue Books <span class="stat-icon">⏰</span></div><strong id="totalOverdue">0</strong><small>Past return date</small></div>
+  </div>
+  <div class="quick-grid">
+    <div class="panel"><div class="panel-head"><div><h2>Recent Books</h2><div class="muted">Latest books in your library</div></div><button class="btn secondary" onclick="showPage('books')">View all</button></div><div class="table-wrap"><table><thead><tr><th>Book</th><th>Category</th><th>Status</th></tr></thead><tbody id="recentBooks"></tbody></table></div></div>
+    <div class="panel"><div class="panel-head"><div><h2>Quick Actions</h2><div class="muted">Common library tasks</div></div></div><div class="actions" style="display:grid"><button class="btn" onclick="openModal('book')">＋ Add New Book</button><button class="btn secondary" onclick="openModal('member')">＋ Register Member</button><button class="btn ghost" onclick="showPage('circulation')">⇄ Issue / Return Book</button></div><div style="height:18px"></div><h2>Recent Activity</h2><div id="activityList"><div class="activity"><span class="dot"></span><div><b>Welcome to Libra</b><small>Start by adding books and members.</small></div></div></div></div>
+  </div>
+</section>
+
+<section class="page" id="books">
+ <div class="panel"><div class="panel-head"><div><h2>Book Collection</h2><div class="muted">Manage your library inventory</div></div><div class="actions"><input class="search" id="bookSearch" placeholder="Search books..." oninput="renderBooks()"><button class="btn" onclick="openModal('book')">＋ Add Book</button></div></div>
+ <div class="table-wrap"><table><thead><tr><th>Book Details</th><th>Author</th><th>Category</th><th>ISBN</th><th>Status</th><th>Action</th></tr></thead><tbody id="booksTable"></tbody></table></div></div>
+</section>
+
+<section class="page" id="members">
+ <div class="panel"><div class="panel-head"><div><h2>Library Members</h2><div class="muted">Manage registered readers</div></div><div class="actions"><input class="search" id="memberSearch" placeholder="Search members..." oninput="renderMembers()"><button class="btn" onclick="openModal('member')">＋ Add Member</button></div></div>
+ <div class="table-wrap"><table><thead><tr><th>Member</th><th>Email</th><th>Phone</th><th>Member ID</th><th>Books Issued</th><th>Action</th></tr></thead><tbody id="membersTable"></tbody></table></div></div>
+</section>
+
+<section class="page" id="circulation">
+ <div class="panel"><div class="panel-head"><div><h2>Issue & Return Desk</h2><div class="muted">Track borrowed books and returns</div></div><button class="btn" onclick="openModal('issue')">＋ Issue a Book</button></div>
+ <div class="table-wrap"><table><thead><tr><th>Book</th><th>Member</th><th>Issue Date</th><th>Due Date</th><th>Status</th><th>Action</th></tr></thead><tbody id="loansTable"></tbody></table></div></div>
+</section>
+</main>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this)closeModal()"><div class="modal"><h2 id="modalTitle">Add Book</h2><form id="modalForm" onsubmit="saveForm(event)"><div class="form-grid" id="formFields"></div><div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" type="submit">Save</button></div></form></div></div>
+
+<script>
+const seedBooks=[
+{id:1,title:"The Great Gatsby",author:"F. Scott Fitzgerald",category:"Fiction",isbn:"9780743273565",status:"Available"},
+{id:2,title:"Clean Code",author:"Robert C. Martin",category:"Technology",isbn:"9780132350884",status:"Issued"},
+{id:3,title:"A Brief History of Time",author:"Stephen Hawking",category:"Science",isbn:"9780553380163",status:"Available"},
+{id:4,title:"Atomic Habits",author:"James Clear",category:"Self Help",isbn:"9780735211292",status:"Available"},
+{id:5,title:"Introduction to Algorithms",author:"Thomas H. Cormen",category:"Technology",isbn:"9780262046305",status:"Available"}
+];
+const seedMembers=[
+{id:101,name:"Ali Ahmed",email:"ali@example.com",phone:"0300-1234567"},
+{id:102,name:"Sara Khan",email:"sara@example.com",phone:"0312-7654321"},
+{id:103,name:"Usman Raza",email:"usman@example.com",phone:"0333-1112233"}
+];
+let books=JSON.parse(localStorage.getItem("libra_books")||"null")||seedBooks;
+let members=JSON.parse(localStorage.getItem("libra_members")||"null")||seedMembers;
+let loans=JSON.parse(localStorage.getItem("libra_loans")||"null")||[
+{id:1,bookId:2,memberId:101,issue:"2026-12-10",due:"2026-12-20",returned:false}
+];
+let activity=["Library system initialized"];
+function persist(){localStorage.setItem("libra_books",JSON.stringify(books));localStorage.setItem("libra_members",JSON.stringify(members));localStorage.setItem("libra_loans",JSON.stringify(loans))}
+function log(msg){activity.unshift(msg);activity=activity.slice(0,5);renderActivity()}
+function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.page===id));document.getElementById("pageTitle").textContent=({dashboard:"Dashboard",books:"Books",members:"Members",circulation:"Issue & Return"})[id];document.getElementById("sidebar").classList.remove("open");renderAll()}
+document.querySelectorAll(".nav").forEach(n=>n.addEventListener("click",()=>showPage(n.dataset.page)));
+document.getElementById("menuBtn").onclick=()=>document.getElementById("sidebar").classList.toggle("open");
+function statusFor(book){return loans.some(l=>l.bookId===book.id&&!l.returned)?"Issued":"Available"}
+function dueStatus(loan){return !loan.returned&&new Date(loan.due+"T23:59:59")<new Date()?"Overdue":loan.returned?"Returned":"Issued"}
+function renderAll(){books.forEach(b=>b.status=statusFor(b));document.getElementById("totalBooks").textContent=books.length;document.getElementById("totalMembers").textContent=members.length;document.getElementById("totalIssued").textContent=loans.filter(l=>!l.returned).length;document.getElementById("totalOverdue").textContent=loans.filter(l=>dueStatus(l)==="Overdue").length;renderBooks();renderMembers();renderLoans();renderRecent();renderActivity()}
+function pill(status){let cls=status.toLowerCase();return `<span class="pill ${cls}">${status}</span>`}
+function renderBooks(){let q=(document.getElementById("bookSearch")?.value||"").toLowerCase();let list=books.filter(b=>(b.title+" "+b.author+" "+b.category+" "+b.isbn).toLowerCase().includes(q));document.getElementById("booksTable").innerHTML=list.map(b=>`<tr><td><div class="book-cell"><span class="cover">▤</span><div><b>${esc(b.title)}</b><small>Book ID: ${b.id}</small></div></div></td><td>${esc(b.author)}</td><td>${esc(b.category)}</td><td>${esc(b.isbn)}</td><td>${pill(statusFor(b))}</td><td><button class="btn danger" onclick="deleteBook(${b.id})">Delete</button></td></tr>`).join("")||emptyRow(6,"No books found");}
+function renderMembers(){let q=(document.getElementById("memberSearch")?.value||"").toLowerCase();let list=members.filter(m=>(m.name+" "+m.email+" "+m.phone).toLowerCase().includes(q));document.getElementById("membersTable").innerHTML=list.map(m=>`<tr><td><b>${esc(m.name)}</b></td><td>${esc(m.email)}</td><td>${esc(m.phone)}</td><td>#${m.id}</td><td>${loans.filter(l=>l.memberId===m.id&&!l.returned).length}</td><td><button class="btn danger" onclick="deleteMember(${m.id})">Delete</button></td></tr>`).join("")||emptyRow(6,"No members found")}
+function renderLoans(){document.getElementById("loansTable").innerHTML=loans.slice().reverse().map(l=>{let b=books.find(x=>x.id===l.bookId),m=members.find(x=>x.id===l.memberId);return `<tr><td><b>${esc(b?.title||"Deleted book")}</b></td><td>${esc(m?.name||"Deleted member")}</td><td>${l.issue}</td><td>${l.due}</td><td>${pill(dueStatus(l))}</td><td>${l.returned?"—":`<button class="btn secondary" onclick="returnBook(${l.id})">Return</button>`}</td></tr>`}).join("")||emptyRow(6,"No issue records yet")}
+function renderRecent(){document.getElementById("recentBooks").innerHTML=books.slice(-4).reverse().map(b=>`<tr><td><div class="book-cell"><span class="cover">▤</span><b>${esc(b.title)}</b></div></td><td>${esc(b.category)}</td><td>${pill(statusFor(b))}</td></tr>`).join("")||`<tr><td colspan="3" class="empty">No books added yet</td></tr>`}
+function renderActivity(){document.getElementById("activityList").innerHTML=activity.map(a=>`<div class="activity"><span class="dot"></span><div><b>${esc(a)}</b><small>Just now</small></div></div>`).join("")}
+function emptyRow(n,msg){return `<tr><td colspan="${n}" class="empty">${msg}</td></tr>`}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function openModal(type){let title,fields;if(type==="book"){title="Add New Book";fields=[["title","Book title","text",true],["author","Author","text",true],["category","Category","text",true],["isbn","ISBN","text",false]]}else if(type==="member"){title="Register Member";fields=[["name","Full name","text",true],["email","Email address","email",true],["phone","Phone number","tel",true]]}else{title="Issue a Book";fields=[["bookId","Select book","book",true],["memberId","Select member","member",true],["due","Due date","date",true]]}
+document.getElementById("modalTitle").textContent=title;document.getElementById("modalForm").dataset.type=type;document.getElementById("formFields").innerHTML=fields.map(([name,label,kind,req])=>{let control=kind==="book"?`<select name="${name}" required>${books.filter(b=>statusFor(b)==="Available").map(b=>`<option value="${b.id}">${esc(b.title)}</option>`).join("")}</select>`:kind==="member"?`<select name="${name}" required>${members.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join("")}</select>`:`<input name="${name}" type="${kind}" ${req?"required":""} ${name==="due"?'value="'+new Date(Date.now()+14*86400000).toISOString().slice(0,10)+'"':""}>`;return `<div class="field"><label>${label}</label>${control}</div>`}).join("");
+if(type==="issue"&&(!books.some(b=>statusFor(b)==="Available")||!members.length)){document.getElementById("formFields").innerHTML='<p class="muted">Add an available book and at least one member before issuing.</p>';document.querySelector('#modalForm button[type="submit"]').disabled=true}else document.querySelector('#modalForm button[type="submit"]').disabled=false;
+document.getElementById("modalBackdrop").classList.add("show")}
+function closeModal(){document.getElementById("modalBackdrop").classList.remove("show")}
+function saveForm(e){e.preventDefault();let type=e.target.dataset.type,data=Object.fromEntries(new FormData(e.target).entries());if(type==="book"){books.push({id:Date.now(),...data,status:"Available"});log("Added book: "+data.title)}else if(type==="member"){members.push({id:Date.now(),...data});log("Registered member: "+data.name)}else{loans.push({id:Date.now(),bookId:+data.bookId,memberId:+data.memberId,issue:new Date().toISOString().slice(0,10),due:data.due,returned:false});log("Issued a book to "+(members.find(m=>m.id===+data.memberId)?.name||"member"))}persist();closeModal();e.target.reset();renderAll()}
+function returnBook(id){let l=loans.find(x=>x.id===id);if(l){l.returned=true;persist();log("Book returned successfully");renderAll()}}
+function deleteBook(id){if(loans.some(l=>l.bookId===id&&!l.returned)){alert("This book is currently issued. Return it first.");return}if(confirm("Delete this book?")){books=books.filter(b=>b.id!==id);persist();log("Deleted a book");renderAll()}}
+function deleteMember(id){if(loans.some(l=>l.memberId===id&&!l.returned)){alert("This member has a book on loan. Return it first.");return}if(confirm("Delete this member?")){members=members.filter(m=>m.id!==id);persist();log("Deleted a member");renderAll()}}
+renderAll();
+</script>
+</body>
+</html>
